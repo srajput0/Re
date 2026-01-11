@@ -3,7 +3,7 @@ from pymongo import MongoClient
 from datetime import datetime
 
 # 🛠️ SETUP: Apna MongoDB URL yahan dalein
-MONGO_URI = "mongodb+srv://YOUR_MONGO_URL_HERE" 
+MONGO_URI = "mongodb+srv://tigerbundle282:tTaRXh353IOL9mj2@testcookies.2elxf.mongodb.net/?retryWrites=true&w=majority&appName=Testcookies" 
 DB_NAME = "JoinRequestBot"
 
 client = MongoClient(MONGO_URI)
