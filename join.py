@@ -8,8 +8,7 @@ from database import groups_col, add_user, increment_group_join_count
 # ================= 1. ADD CHANNEL (/addreq) =================
 async def add_req_channel(update: Update, context: ContextTypes.DEFAULT_TYPE):
     """
-    Command: /addreq @ChannelUsername
-    Description: Adds a channel to the requirement list.
+    Adds a channel to the list. Supports Multiple Channels.
     """
     chat = update.effective_chat
     user = update.effective_user
@@ -23,7 +22,7 @@ async def add_req_channel(update: Update, context: ContextTypes.DEFAULT_TYPE):
     try:
         mem = await chat.get_member(user.id)
         if mem.status not in ['administrator', 'creator']:
-            await update.message.reply_text("❌ Only Admins can use this.")
+            await update.message.reply_text("❌ Only Group Admins can use this.")
             return
     except: return
 
@@ -34,19 +33,28 @@ async def add_req_channel(update: Update, context: ContextTypes.DEFAULT_TYPE):
     username = args[0].split('/')[-1].replace('@', '').strip()
 
     try:
+        # 1. Get Chat Info
         target_chat = await context.bot.get_chat(f"@{username}")
         
-        # Check if Bot is Admin in Channel
+        # 2. Check Bot's Status in that Channel
         try:
             bot_mem = await target_chat.get_member(context.bot.id)
+            
+            # 🛑 DEBUGGING: Agar Admin nahi hai to status batao
             if bot_mem.status != ChatMemberStatus.ADMINISTRATOR:
-                await update.message.reply_text(f"❌ **Error:** I am not ADMIN in @{username}.\nPlease promote me first!")
+                await update.message.reply_text(
+                    f"❌ **Access Denied!**\n\n"
+                    f"🤖 **My Status:** `{bot_mem.status}`\n"
+                    f"⚠️ **Required:** `administrator`\n\n"
+                    f"👉 Please remove me and **Add again as Admin** in @{username}."
+                )
                 return
-        except:
-             await update.message.reply_text(f"❌ **Error:** I cannot access @{username}. Make me Admin there first!")
-             return
 
-        # New Channel Object
+        except BadRequest as e:
+            await update.message.reply_text(f"❌ **Error:** I cannot access the member list of @{username}.\nMake sure I am an **Admin** there.")
+            return
+
+        # 3. Add to Database
         new_channel = {
             "id": target_chat.id,
             "title": target_chat.title,
@@ -54,12 +62,11 @@ async def add_req_channel(update: Update, context: ContextTypes.DEFAULT_TYPE):
             "username": username
         }
 
-        # Add to Database (Array using $addToSet to avoid duplicates)
         groups_col.update_one(
             {"chat_id": chat.id},
             {
                 "$set": {"req_active": True, "group_title": chat.title},
-                "$addToSet": {"req_channels": new_channel}, # List me add karega
+                "$addToSet": {"req_channels": new_channel}, 
                 "$setOnInsert": {"approved_count": 0}
             },
             upsert=True
@@ -69,26 +76,26 @@ async def add_req_channel(update: Update, context: ContextTypes.DEFAULT_TYPE):
             f"✅ **Channel Added Successfully!**\n\n"
             f"📢 **Title:** {target_chat.title}\n"
             f"🔗 **Link:** @{username}\n\n"
-            f"Users must now join this channel too."
+            f"Now users must join this channel too."
         )
 
+    except BadRequest:
+        await update.message.reply_text("❌ **Invalid Username!** Please check the channel link.")
     except Exception as e:
-        await update.message.reply_text(f"❌ Error: {e}")
+        await update.message.reply_text(f"❌ **Error:** {e}")
 
 # ================= 2. REMOVE CHANNEL (/removereq) =================
 async def remove_req_channel(update: Update, context: ContextTypes.DEFAULT_TYPE):
     """
-    Command: /removereq @ChannelUsername
+    Removes a specific channel from the list.
     """
     chat = update.effective_chat
     user = update.effective_user
     args = context.args
 
-    # Admin Check
     try:
         mem = await chat.get_member(user.id)
-        if mem.status not in ['administrator', 'creator']:
-            return
+        if mem.status not in ['administrator', 'creator']: return
     except: return
 
     if len(args) < 1:
@@ -97,21 +104,19 @@ async def remove_req_channel(update: Update, context: ContextTypes.DEFAULT_TYPE)
 
     username = args[0].replace('@', '').strip()
 
-    # Remove from Array
     result = groups_col.update_one(
         {"chat_id": chat.id},
-        {"$pull": {"req_channels": {"username": username}}} # Username match karke hatayega
+        {"$pull": {"req_channels": {"username": username}}} 
     )
 
     if result.modified_count > 0:
         await update.message.reply_text(f"🗑️ **Removed @{username} from requirements.**")
     else:
-        await update.message.reply_text(f"⚠️ Channel @{username} was not found in the list.")
+        await update.message.reply_text(f"⚠️ Channel @{username} not found in your list.")
 
 # ================= 3. VIEW SETTINGS (/settings) =================
 async def settings(update: Update, context: ContextTypes.DEFAULT_TYPE):
     chat = update.effective_chat
-    
     if chat.type == 'private': return
 
     data = groups_col.find_one({"chat_id": chat.id})
@@ -120,61 +125,67 @@ async def settings(update: Update, context: ContextTypes.DEFAULT_TYPE):
         return
 
     channels = data.get("req_channels", [])
-    channel_list = "\n".join([f"• [{c['title']}]({c['link']})" for c in channels])
+    
+    # List Format
+    if channels:
+        channel_list = "\n".join([f"• 📢 [{c['title']}]({c['link']})" for c in channels])
+    else:
+        channel_list = "No channels set."
 
     msg = (
-        f"⚙️ **Join Request Settings**\n\n"
-        f"🛡️ **Status:** Active\n"
-        f"📊 **Approved Users:** {data.get('approved_count', 0)}\n\n"
-        f"📋 **Required Channels:**\n{channel_list if channels else 'None'}"
+        f"⚙️ **Join Request Configuration**\n\n"
+        f"🛡️ **System Status:** ✅ Active\n"
+        f"👥 **Total Approved:** {data.get('approved_count', 0)}\n\n"
+        f"📋 **Required Channels:**\n{channel_list}"
     )
     await update.message.reply_text(msg, parse_mode=ParseMode.MARKDOWN, disable_web_page_preview=True)
 
 
-# ================= 4. MULTI-CHANNEL HANDLER =================
+# ================= 4. MULTI-CHANNEL HANDLER (Logic) =================
 async def handle_join_request(update: Update, context: ContextTypes.DEFAULT_TYPE):
     req = update.chat_join_request
     user = req.from_user
     chat = req.chat
 
-    add_user(user) # Global Stats
+    add_user(user) 
 
     data = groups_col.find_one({"chat_id": chat.id})
     if not data or not data.get("req_active"): return
 
-    # Get List of Channels
     req_channels = data.get("req_channels", [])
     if not req_channels: return
 
     missing_channels = []
 
-    # Check ALL channels
+    # Check Membership for ALL channels
     for ch in req_channels:
         try:
             mem = await context.bot.get_chat_member(ch['id'], user.id)
             if mem.status not in ['member', 'administrator', 'creator']:
                 missing_channels.append(ch)
         except BadRequest:
-            # Agar bot kisi channel se kick ho gaya, to use ignore karein ya error log karein
-            pass
+            # Agar bot channel access nahi kar pa raha (kick ho gaya), to user ko mat roko
+            continue
 
     if not missing_channels:
-        # ✅ Sab Join Hai -> Approve
-        await req.approve()
-        increment_group_join_count(chat.id)
-        try: await context.bot.send_message(user.id, f"✅ **Approved!**\nWelcome to {chat.title}.")
+        # ✅ Sab Clear -> Approve
+        try:
+            await req.approve()
+            increment_group_join_count(chat.id)
+            await context.bot.send_message(user.id, f"✅ **Approved!**\nWelcome to {chat.title}.")
         except: pass
     else:
-        # ❌ Kuch Missing Hai -> Send Buttons
+        # ❌ Pending -> Send Buttons
         buttons = []
         for ch in missing_channels:
             buttons.append([InlineKeyboardButton(f"🚀 Join {ch['title']}", url=ch['link'])])
         
-        buttons.append([InlineKeyboardButton("✅ VERIFY & JOIN", callback_data=f"check_join_{chat.id}")])
+        buttons.append([InlineKeyboardButton("✅ I HAVE JOINED", callback_data=f"check_join_{chat.id}")])
 
         msg_text = (
             f"👋 <b>Hello {user.first_name}!</b>\n\n"
-            f"🔒 To join <b>{chat.title}</b>, you must join the following channels:\n"
+            f"🔒 <b>Request Pending for {chat.title}</b>\n"
+            f"⚠️ You must join {len(missing_channels)} more channel(s) to get access.\n"
         )
 
         try:
@@ -200,7 +211,6 @@ async def verify_callback(update: Update, context: ContextTypes.DEFAULT_TYPE):
     req_channels = group_data.get("req_channels", [])
     still_missing = False
 
-    # Re-Check Logic
     for ch in req_channels:
         try:
             mem = await context.bot.get_chat_member(ch['id'], user.id)
@@ -210,13 +220,20 @@ async def verify_callback(update: Update, context: ContextTypes.DEFAULT_TYPE):
         except: pass
 
     if not still_missing:
-        # ✅ Approved
         try:
             await context.bot.approve_chat_join_request(chat_id=target_group_id, user_id=user.id)
             increment_group_join_count(target_group_id)
             await query.edit_message_text(f"✅ **Access Granted!**\n\nYou have been added to the group.")
         except BadRequest:
-            await query.edit_message_text("⚠️ Already approved or Request expired.")
+            await query.edit_message_text("⚠️ Request expired or already approved.")
     else:
-        # ❌ Still Pending
         await query.answer("❌ You haven't joined ALL channels yet!", show_alert=True)
+
+# ================= 6. HELPERS =================
+async def start_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    add_user(update.effective_user)
+    await update.message.reply_text("👋 **Bot is Online!**\n\nUse `/addreq @channel` in your group.")
+    
+# Missing functions ke liye dummy (Taki import error na aaye)
+async def group_status(update, context): pass
+async def bot_stats(update, context): pass
