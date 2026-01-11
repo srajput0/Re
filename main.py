@@ -7,7 +7,7 @@ from telegram.ext import (
 )
 
 # Config
-BOT_TOKEN = "YOUR_BOT_TOKEN_HERE"
+BOT_TOKEN = "7209032639:AAHnYuXzFPGoXwRh4vXcKqDdZIj_X3SnDUQ"
 
 from join import (
     start_command, 
