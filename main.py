@@ -1,3 +1,4 @@
+
 from telegram import Update
 from telegram.ext import (
     ApplicationBuilder, 
@@ -7,25 +8,31 @@ from telegram.ext import (
 )
 
 # Config
-BOT_TOKEN = "8207099625:AAG1XjDReSog5FHQLAcue2_VzCIJatklw-E"
+BOT_TOKEN = "YOUR_BOT_TOKEN_HERE"
 
 # Import Logic
 from join import (
-    add_req_channel,     # New
-    remove_req_channel,  # New
-    settings,            # New
+    start_command, 
+    add_req_channel,     
+    remove_req_channel,  
+    group_status,            
     handle_join_request, 
     verify_callback
 )
 
 def main():
     print("🔥 Bot Starting...")
-    app = ApplicationBuilder().token(BOT_TOKEN).build()
+    try:
+        app = ApplicationBuilder().token(BOT_TOKEN).build()
+    except Exception as e:
+        print(f"Token Error: {e}")
+        return
 
     # Commands
+    app.add_handler(CommandHandler("start", start_command))          # Official Start
     app.add_handler(CommandHandler("addreq", add_req_channel))       # Add Link
     app.add_handler(CommandHandler("removereq", remove_req_channel)) # Remove Link
-    app.add_handler(CommandHandler("settings", settings))            # View List
+    app.add_handler(CommandHandler("status", group_status))          # Check Stats
 
     # Logic
     app.add_handler(ChatJoinRequestHandler(handle_join_request))
@@ -36,4 +43,3 @@ def main():
 
 if __name__ == '__main__':
     main()
-    
