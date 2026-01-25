@@ -6,7 +6,7 @@ from telegram.error import Forbidden, BadRequest, FloodWait
 from database import get_all_users, get_all_groups, delete_user, get_total_users_count
 
 # ⚠️ APNI ADMIN ID YAHAN DALEIN (Warna command work nahi karega)
-ADMIN_IDS = [123456789, 567890123] 
+ADMIN_IDS = [8177972152, 567890123] 
 
 async def broadcast_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
     # 1. Check agar Admin hai
