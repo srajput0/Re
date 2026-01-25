@@ -5,7 +5,6 @@ from telegram.ext import (
     CommandHandler, 
     ChatJoinRequestHandler, 
     CallbackQueryHandler
-    # Defaults hata diya gaya hai (Error fix karne ke liye)
 )
 
 # 🛠 Config
@@ -32,8 +31,8 @@ def main():
     print("🔥 Bot Starting...")
     
     try:
-        # 👇 Defaults hata diya hai, ab ye simple UTC par chalega
-        app = ApplicationBuilder().token(BOT_TOKEN).build()
+        # 👇 FIX: .job_queue(None) lagaya hai taaki Timezone ki zarurat na pade
+        app = ApplicationBuilder().token(BOT_TOKEN).job_queue(None).build()
     except Exception as e:
         print(f"❌ Token Error: {e}")
         return
