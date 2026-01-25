@@ -1,16 +1,14 @@
-import pytz
 import logging
 from telegram import Update
 from telegram.ext import (
     ApplicationBuilder, 
     CommandHandler, 
     ChatJoinRequestHandler, 
-    CallbackQueryHandler,
-    Defaults
+    CallbackQueryHandler
+    # Defaults hata diya gaya hai (Error fix karne ke liye)
 )
 
 # 🛠 Config
-# Aapka Token (Security ke liye ise baad me environment variable me rakhna behtar hai)
 BOT_TOKEN = "8464723879:AAHPbDpStVcv20Cu4VTluMGzyS4wqPbRIWw"
 
 # 📂 Import Logic
@@ -24,7 +22,7 @@ from join import (
 )
 from broadcast import broadcast_command
 
-# Logging Setup (Optional: Error dekhne ke liye accha hai)
+# Logging Setup
 logging.basicConfig(
     format='%(asctime)s - %(name)s - %(levelname)s - %(message)s',
     level=logging.INFO
@@ -33,13 +31,9 @@ logging.basicConfig(
 def main():
     print("🔥 Bot Starting...")
     
-    # --- 🕒 TIMEZONE FIX (Ye zaroori hai v20+ ke liye) ---
-    tz = pytz.timezone('Asia/Kolkata')
-    defaults = Defaults(tzinfo=tz)
-    
     try:
-        # Defaults ko yahan add kiya 👇
-        app = ApplicationBuilder().token(BOT_TOKEN).defaults(defaults).build()
+        # 👇 Defaults hata diya hai, ab ye simple UTC par chalega
+        app = ApplicationBuilder().token(BOT_TOKEN).build()
     except Exception as e:
         print(f"❌ Token Error: {e}")
         return
@@ -62,3 +56,4 @@ def main():
 
 if __name__ == '__main__':
     main()
+    
