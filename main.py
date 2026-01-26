@@ -1,22 +1,25 @@
 
 import logging
-import pytz  # ✅ Added for Timezone Fix
 from telegram import Update
 from telegram.ext import (
     ApplicationBuilder, 
     CommandHandler, 
     ChatJoinRequestHandler, 
     CallbackQueryHandler,
-    Defaults # ✅ Added to set default settings
+    Defaults
 )
+# 👇 FIX 1: Import ZoneInfo instead of pytz
+try:
+    from zoneinfo import ZoneInfo
+except ImportError:
+    # Fallback for Python versions older than 3.9
+    from backports.zoneinfo import ZoneInfo
 
 # 🛠 Config
-# ⚠️ WARNING: Replace this with your NEW token from BotFather. 
-# Do NOT share this token with anyone.
+# ⚠️ Replace with your NEW Token
 BOT_TOKEN = "8207099625:AAF6DDZCZziiGUYrcETHiubC3SI4P0IecAs"
 
 # 📂 Import Logic
-# (Ensure these files 'join.py' and 'broadcast.py' exist in the same folder)
 try:
     from join import (
         start_command, 
@@ -41,35 +44,36 @@ logging.basicConfig(
 def main():
     print("🔥 Bot Starting...")
     
-    # 👇 FIX: Define Timezone (Asia/Kolkata for India)
-    # This fixes the "Only timezones from the pytz library are supported" error
-    tz = pytz.timezone('Asia/Kolkata')
+    # 👇 FIX 2: Use ZoneInfo for the Timezone
+    # This satisfies the new library requirements (Asia/Kolkata for India)
+    tz = ZoneInfo("Asia/Kolkata")
     defaults = Defaults(tzinfo=tz)
 
     try:
-        # Build the app with timezone defaults
         app = (
             ApplicationBuilder()
             .token(BOT_TOKEN)
-            .defaults(defaults) # Apply the timezone fix
+            .defaults(defaults)
             .build()
         )
     except Exception as e:
         print(f"❌ Error during build: {e}")
+        # If ZoneInfo fails, try disabling job_queue as a last resort:
+        # app = ApplicationBuilder().token(BOT_TOKEN).job_queue(None).build()
         return
 
     # --- 🤖 Commands Handlers ---
-    app.add_handler(CommandHandler("start", start_command))          # /start
-    app.add_handler(CommandHandler("addreq", add_req_channel))       # /addreq
-    app.add_handler(CommandHandler("removereq", remove_req_channel)) # /removereq
-    app.add_handler(CommandHandler("status", group_status))          # /status
+    app.add_handler(CommandHandler("start", start_command))
+    app.add_handler(CommandHandler("addreq", add_req_channel))
+    app.add_handler(CommandHandler("removereq", remove_req_channel))
+    app.add_handler(CommandHandler("status", group_status))
     
     # 🔥 Broadcast Command
-    app.add_handler(CommandHandler("broadcast", broadcast_command))  # /broadcast
+    app.add_handler(CommandHandler("broadcast", broadcast_command))
 
     # --- ⚙️ Logic Handlers ---
-    app.add_handler(ChatJoinRequestHandler(handle_join_request))     # Request Aayi
-    app.add_handler(CallbackQueryHandler(verify_callback, pattern="^check_join_")) # Button Click
+    app.add_handler(ChatJoinRequestHandler(handle_join_request))
+    app.add_handler(CallbackQueryHandler(verify_callback, pattern="^check_join_"))
 
     print("✅ Bot is Online & Running!")
     app.run_polling()
