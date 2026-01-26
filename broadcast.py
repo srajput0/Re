@@ -6,7 +6,7 @@ from telegram.error import Forbidden, BadRequest, RetryAfter
 from database import get_all_users, get_all_groups, delete_user, get_total_users_count
 
 # 🔒 Sirf ye ID broadcast kar sakti hai
-ADMIN_IDS = [567890123] 
+ADMIN_IDS = [8177972152] 
 
 async def broadcast_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
     # 1. Admin Check (Security)
