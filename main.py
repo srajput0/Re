@@ -8,7 +8,7 @@ from telegram.ext import (
 )
 
 # 🛠 Config
-BOT_TOKEN = "8464723879:AAHPbDpStVcv20Cu4VTluMGzyS4wqPbRIWw"
+BOT_TOKEN = "8178402119:AAHBgy8aUsmuCD2atrlUbr2-J6KMhfDNQ4s"
 
 # 📂 Import Logic
 from join import (
