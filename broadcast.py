@@ -2,16 +2,16 @@ import asyncio
 import time
 from telegram import Update
 from telegram.ext import ContextTypes
-from telegram.error import Forbidden, BadRequest, RetryAfter # <--- Correct Import
+from telegram.error import Forbidden, BadRequest, RetryAfter
 from database import get_all_users, get_all_groups, delete_user, get_total_users_count
 
-# ⚠️ APNI ADMIN ID YAHAN DALEIN
+# 🔒 Sirf ye ID broadcast kar sakti hai
 ADMIN_IDS = [567890123] 
 
 async def broadcast_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    # 1. Admin Check
+    # 1. Admin Check (Security)
     if update.effective_user.id not in ADMIN_IDS:
-        return
+        return # Agar admin nahi hai to kuch mat karo
 
     # 2. Reply Check
     if not update.message.reply_to_message:
@@ -36,12 +36,12 @@ async def broadcast_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
     async for user in users:
         user_id = user.get("user_id")
         try:
-            # Message Copy karein
+            # Message Copy karein (Safe & Fast)
             await msg_to_send.copy(chat_id=user_id)
             success += 1
-            await asyncio.sleep(0.04) # Safe speed
+            await asyncio.sleep(0.04) # Safe speed (25 msg/sec)
 
-        except RetryAfter as e: # <--- Yahan Correction Hua Hai
+        except RetryAfter as e:
             # Telegram bole "Ruko", to hum rukenge
             wait_time = e.retry_after + 5
             print(f"⚠️ Flood Limit: Sleeping for {wait_time} seconds...")
@@ -53,12 +53,12 @@ async def broadcast_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
                 failed += 1
 
         except Forbidden:
-            # User blocked bot
+            # User ne bot block kiya hai -> DB se delete karo
             delete_user(user_id)
             blocked += 1
             
         except BadRequest:
-            # User account deleted
+            # User account deleted -> DB se delete karo
             delete_user(user_id)
             deleted += 1
             
@@ -83,3 +83,4 @@ async def broadcast_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
         text=report, 
         parse_mode="Markdown"
     )
+    
