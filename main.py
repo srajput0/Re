@@ -20,6 +20,7 @@ from join import (
 )
 # 🔥 Import Broadcast
 from broadcast import broadcast_command
+import force
 
 def main():
     print("🔥 Bot Starting...")
