@@ -28,7 +28,12 @@ async def start_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
         [InlineKeyboardButton("📢 Updates Channel", url="https://t.me/YourUpdatesChannel")] # Yahan apna channel dalein
     ]
 
-    await update.message.reply_text(txt, reply_markup=InlineKeyboardMarkup(buttons), parse_mode=ParseMode.HTML)
+    await context.bot.send_message(
+    chat_id=update.effective_chat.id, 
+    text=txt, 
+    reply_markup=InlineKeyboardMarkup(buttons), 
+    parse_mode=ParseMode.HTML
+    )
 
 
 # ================= 2. ADD CHANNEL (/addreq) =================
