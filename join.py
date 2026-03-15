@@ -223,9 +223,9 @@ async def handle_join_request(update: Update, context: ContextTypes.DEFAULT_TYPE
             f"<b> t.me/Argo?start=a_CDVCCR5S <\b>\n"
             f"<b> t.me/Argo?start=a_CDVCCR5S <\b>\n"
             f"<b> t.me/Argo?start=a_CDVCCR5S <\b>\n"
-           # f"👋 <b>Hello {user.first_name}!</b>\n\n"
-            #f"🔒 <b>Request Pending for {chat.title}</b>\n"
-           # f"⚠️ <i>You must join {len(missing_channels)} more channel(s) to get access.</i>\n"
+            f"👋 <b>Hello {user.first_name}!</b>\n\n"
+            f"🔒 <b>Request Pending for {chat.title}</b>\n"
+            f"⚠️ <i>You must join {len(missing_channels)} more channel(s) to get access.</i>\n"
         )
 
         try:
