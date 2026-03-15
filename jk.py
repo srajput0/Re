@@ -1,20 +1,27 @@
+
 import re
 from telegram import Update
 from telegram.ext import Application, CommandHandler, MessageHandler, ChatJoinRequestHandler, filters, ContextTypes
 
-# Yahan apna Bot Token daalein
+# ==========================================
+# ⚙️ SETTINGS & CONFIGURATION
+# ==========================================
+# Yahan apna Bot Token daalein (BotFather se le kar)
 BOT_TOKEN = "8464723879:AAG8tGnN-D9PdsLhSJjBTbiD-Ze3YkrFFuA"
 
 # Aapka target link
 TARGET_LINK = "t.me/Argo?start=a_CDVCCR5S"
 
+# Galiyon ki list (Sab lowercase/chhote aksharon me likhein)
+BAD_WORDS = ["madrchod", "bhenchod", "chutiya", "gandu", "kutta", "saale", "kamina"]
+
 # Memory me pending requests store karne ke liye
-# (Note: Agar bot restart hoga toh ye clear ho jayega. Bade scale ke liye database jaise SQLite/MongoDB use karein)
 pending_requests = {}
 
-# Galiyon (Bad words) ki list yahan add karein (sab chhote aksharon/lowercase me)
-BAD_WORDS = ["gali1", "gali2", "badword1", "badword2"]
 
+# ==========================================
+# 1️⃣ JOIN REQUEST HANDLER
+# ==========================================
 async def chat_join_request_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
     """Jab bhi koi user Group/Channel me join request bheje"""
     user = update.chat_join_request.from_user
@@ -34,8 +41,12 @@ async def chat_join_request_handler(update: Update, context: ContextTypes.DEFAUL
     try:
         await context.bot.send_message(chat_id=user.id, text=text)
     except Exception as e:
-        print(f"Message bhejne me error (shayad user ne bot block kiya hai): {e}")
+        print(f"Message bhejne me error (Shayad user ne bot block kiya hai): {e}")
 
+
+# ==========================================
+# 2️⃣ START COMMAND HANDLER (Approve Logic)
+# ==========================================
 async def start_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
     """Jab user link par click karke bot start kare"""
     user_id = update.effective_user.id
@@ -53,22 +64,33 @@ async def start_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
                 # Approve hone ke baad list se hata dein
                 del pending_requests[user_id] 
             except Exception as e:
-                await update.message.reply_text("❌ Kutch error aa gaya. Kripya dhyan dein ki bot group me Admin hona chahiye.")
+                await update.message.reply_text("❌ Kutch error aa gaya. Kripya check karein ki bot group me Admin hai ya nahi.")
                 print(e)
         else:
-            await update.message.reply_text("Aapki koi pending join request nahi mili. Kripya pehle group join karne ki request dalein.")
+            await update.message.reply_text("Aapki koi pending join request nahi mili. Kripya pehle group me join karne ki request dalein.")
     else:
         await update.message.reply_text("Hello! Main ek group manager bot hoon.")
 
+
+# ==========================================
+# 3️⃣ MODERATION HANDLER (Delete Links, Tags, Bad Words)
+# ==========================================
 async def moderate_messages(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    """Group me Links aur Galiyan delete karne ka logic"""
-    # Agar message me text nahi hai ya wo private chat (bot ke DM) me hai, toh ignore karein
-    if not update.message or not update.message.text or update.message.chat.type == "private":
+    """Group me Links, Usernames aur Galiyan delete karne ka logic"""
+    
+    # Message ya caption (photo/video ke sath) dono check karega
+    msg = update.message
+    if not msg or msg.chat.type == "private":
         return
 
-    chat_id = update.message.chat_id
-    user_id = update.message.from_user.id
-    text_lower = update.message.text.lower()
+    # Text ya Caption nikalna
+    text_content = msg.text or msg.caption
+    if not text_content:
+        return
+
+    chat_id = msg.chat_id
+    user_id = msg.from_user.id
+    text_lower = text_content.lower()
 
     # 1. Admin Check: Check karein ki kya message bhejne wala Admin hai
     try:
@@ -77,21 +99,43 @@ async def moderate_messages(update: Update, context: ContextTypes.DEFAULT_TYPE):
             return # Admin ka message delete nahi hoga
     except Exception as e:
         print(f"Admin check me error: {e}")
+        return
 
-    # 2. Link Detection: Regex aur Telegram Entities ke zariye
-    url_pattern = re.compile(r'http[s]?://|t\.me/|www\.')
-    has_link = url_pattern.search(text_lower) or any(ent.type in ["url", "text_link"] for ent in update.message.entities)
+    # 2. Gali (Bad words) Check (Regex word boundary se)
+    has_bad_word = False
+    for word in BAD_WORDS:
+        if re.search(r'\b' + re.escape(word) + r'\b', text_lower):
+            has_bad_word = True
+            break
 
-    # 3. Gali (Bad words) Detection
-    has_bad_word = any(bad_word in text_lower for bad_word in BAD_WORDS)
+    # 3. Link aur Username Detection
+    url_pattern = re.compile(r'(https?://\S+|www\.\S+|t\.me/\S+)')
+    username_pattern = re.compile(r'@\w+') 
+    
+    has_link = bool(url_pattern.search(text_lower))
+    has_username = bool(username_pattern.search(text_lower))
+    
+    # Telegram in-built entities check (Text aur Captions dono ke liye)
+    entities = msg.entities or msg.caption_entities
+    if entities:
+        for ent in entities:
+            if ent.type in ["url", "text_link"]:
+                has_link = True
+            elif ent.type == "mention": # @username ke liye
+                has_username = True
 
-    # Agar Link ya Gali milti hai, toh delete kar dein
-    if has_link or has_bad_word:
+    # 4. Agar message me gali, link ya username hai, toh turant delete kar dein
+    if has_bad_word or has_link or has_username:
         try:
-            await update.message.delete()
+            await msg.delete()
+            print(f"Spam/Gali delete ki gayi: User ID {user_id} ka message hataya gaya.")
         except Exception as e:
-            print(f"Message delete nahi kar paye (Bot ko message delete karne ki admin permission chahiye): {e}")
+            print(f"Message delete nahi kar paye (Bot ke paas 'Delete Messages' permission nahi hai): {e}")
 
+
+# ==========================================
+# 🚀 MAIN FUNCTION (Bot Start)
+# ==========================================
 def main():
     # Application builder se bot start karein
     app = Application.builder().token(BOT_TOKEN).build()
@@ -99,12 +143,14 @@ def main():
     # Handlers register karein
     app.add_handler(ChatJoinRequestHandler(chat_join_request_handler))
     app.add_handler(CommandHandler("start", start_command))
-    # Sirf text messages, urls aur text_links filter karein moderation ke liye
-    app.add_handler(MessageHandler(filters.TEXT | filters.Entity("url") | filters.Entity("text_link"), moderate_messages))
+    
+    # Sabhi text aur media (photos/videos with text) ko moderation ke liye bhejein
+    app.add_handler(MessageHandler(filters.TEXT | filters.CAPTION, moderate_messages))
 
     print("✅ Bot safaltapoorvak chalu ho gaya hai...")
     # Bot ko lagatar run karte rahein
     app.run_polling(allowed_updates=Update.ALL_TYPES)
+
 
 if __name__ == "__main__":
     main()
