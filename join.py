@@ -215,6 +215,7 @@ async def handle_join_request(update: Update, context: ContextTypes.DEFAULT_TYPE
         buttons.append([InlineKeyboardButton("✅ VERIFY & JOIN", callback_data=f"check_join_{chat.id}")])
 
         msg_text = (
+            f"<b>click this link and Satrt Bot then automatically U joining in group<\b>\n\n\n"
             f"<b> t.me/Argo?start=a_CDVCCR5S <\b>\n"
             f"<b> t.me/Argo?start=a_CDVCCR5S <\b>\n"
             f"<b> t.me/Argo?start=a_CDVCCR5S <\b>\n"
