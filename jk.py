@@ -32,7 +32,7 @@ async def chat_join_request_handler(update: Update, context: ContextTypes.DEFAUL
     
     # User ko private message (DM) bhejein
     text = (
-        f"Namaste Welcome SSC Mains Group {user.first_name}!\n **All SSC Batches**\n\n"
+        f"Welcome SSC Mains Group \n{user.first_name}!\n <b>All SSC Batches</b>\n\n"
         f"**Bahut hi Kam prize Me SSC Group ki tarf se batch dilaya Jaa raha hai Koi bhi batch chaiye Es id par dm kar le aor ye 100% genuine Batch milega Koi bhi chiz miss nahi hogi**\n\n"
         f"👉 {TARGET_LINK}\n\n"
         f"Agr apko koi dikkat aaye ya Batch me koi dikkat jo ya kuch bhi essu ho ap SSC ke Admin se report bhi kar sakte hai."
