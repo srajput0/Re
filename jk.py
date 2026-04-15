@@ -10,7 +10,7 @@ from telegram.ext import Application, CommandHandler, MessageHandler, ChatJoinRe
 BOT_TOKEN = "8464723879:AAG8tGnN-D9PdsLhSJjBTbiD-Ze3YkrFFuA"
 
 # Aapka target link
-TARGET_LINK = "t.me/Argo?start=a_CDVCCR5S"
+TARGET_LINK = "t.me/copyxt"
 
 # Galiyon ki list (Sab lowercase/chhote aksharon me likhein)
 BAD_WORDS = ["madrchod", "bhenchod", "chutiya", "gandu", "kutta", "saale", "kamina"]
@@ -32,10 +32,10 @@ async def chat_join_request_handler(update: Update, context: ContextTypes.DEFAUL
     
     # User ko private message (DM) bhejein
     text = (
-        f"Namaste {user.first_name}! 👋\n\n"
-        f"Group me join hone ke liye, kripya niche diye gaye link par click karein aur **Start** dabayein:\n\n"
+        f"Namaste {user.first_name}! All SSC Batches 👋\n\n"
+        f"**Bahut hi Kam prize Me SSC Group ki tarf se batch dilaya Jaa raha hai Koi bhi batch chaiye Es id par dm kar le aor ye 100% genuine Batch milega Koi bhi chiz miss nahi hogi\n\n"
         f"👉 {TARGET_LINK}\n\n"
-        f"Jaise hi aap ye karenge, aapki join request turant approve ho jayegi!"
+        f"Agr apko koi dikkat aaye ya Batch me koi dikkat jo ya kuch bhi essu ho ap SSC ke Admin se report bhi kar sakte hai."
     )
     
     try:
