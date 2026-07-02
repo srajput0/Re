@@ -108,8 +108,6 @@ BAD_WORDS = [
     "Vision IAS"
 ]
 
-# --- COMBINED FILTER LIST (Agar aapko dono ek sath filter karne hain) ---
-ALL_BLOCKED_WORDS = BAD_WORDS + COACHING_INSTITUTES
 
 # Memory me pending requests store karne ke liye
 pending_requests = {}
