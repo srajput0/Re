@@ -1,4 +1,5 @@
 
+
 import re
 from telegram import Update
 from telegram.ext import Application, CommandHandler, MessageHandler, ChatJoinRequestHandler, filters, ContextTypes
@@ -22,7 +23,7 @@ BAD_WORDS = [
     "gandu", 
     "kutta", 
     "saale", 
-    "kamina"
+    "kamina",
     "Careerwill",
     "CW",
     "Career Will",
@@ -147,7 +148,7 @@ async def start_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
     args = context.args # Start ke baad ka text capture karega
 
     # Check karein ki kya user ne wahi specific link click kiya hai
-    if args and args[0] == "a_CDVCCR5S":
+    if args and args[0] == "Lav1Oc6StboMnSsBtkLZ7K_EqTdVSNW8oiApJJhlGbM":
         if user_id in pending_requests:
             chat_id = pending_requests[user_id]
             try:
@@ -198,7 +199,7 @@ async def moderate_messages(update: Update, context: ContextTypes.DEFAULT_TYPE):
     # 2. Gali (Bad words) Check (Regex word boundary se)
     has_bad_word = False
     for word in BAD_WORDS:
-        if re.search(r'\b' + re.escape(word) + r'\b', text_lower):
+        if re.search(r'\b' + re.escape(word.lower()) + r'\b', text_lower):
             has_bad_word = True
             break
 
