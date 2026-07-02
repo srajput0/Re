@@ -10,10 +10,106 @@ from telegram.ext import Application, CommandHandler, MessageHandler, ChatJoinRe
 BOT_TOKEN = "8464723879:AAG8tGnN-D9PdsLhSJjBTbiD-Ze3YkrFFuA"
 
 # Aapka target link
-TARGET_LINK = "t.me/copyxt"
+TARGET_LINK = "https://t.me/mysearch?start=Lav1Oc6StboMnSsBtkLZ7K_EqTdVSNW8oiApJJhlGbM"
 
-# Galiyon ki list (Sab lowercase/chhote aksharon me likhein)
-BAD_WORDS = ["madrchod", "bhenchod", "chutiya", "gandu", "kutta", "saale", "kamina"]
+
+# --- ALL COACHING INSTITUTES & CREATORS (To avoid copyright) ---
+BAD_WORDS = [
+    # Aapke naye additions aur unke short forms
+    "madrchod", 
+    "bhenchod", 
+    "chutiya", 
+    "gandu", 
+    "kutta", 
+    "saale", 
+    "kamina"
+    "Careerwill",
+    "CW",
+    "Career Will",
+    "Sarrthi IAS",
+    "Sarathi IAS",
+    "Sanskriti IAS",
+    "Sankranti", 
+    
+    # SSC, Banking & One-Day Exams Special
+    "Abhinay Maths",
+    "Abhinay Sharma",
+    "Aditya Ranjan Sir",
+    "Aditya Ranjan",
+    "Aman Vashishth",
+    "Bankers Adda",
+    "Career Power",
+    "Gagan Pratap Maths",
+    "Gagan Pratap",
+    "KD Campus",
+    "Mahendras",
+    "Mahendra Educational",
+    "Mother's Education Hub",
+    "Neon Classes",
+    "Paramount Coaching",
+    "Paramount",
+    "Pinnacle",
+    "Pinnacle Publications",
+    "Rakesh Yadav Readers Publication",
+    "Rakesh Yadav Sir",
+    "Rankers Gurukul",
+    "RG Vikramjeet",
+    "SSC Adda",
+    "WifiStudy",
+    "Wifi Study",
+    
+    # UPSC, State PCS, JEE, NEET & Others (A to Z)
+    "Aakash Institute", 
+    "Aakash",
+    "Adda247",
+    "Allen Career Institute", 
+    "Allen",
+    "Apna College",
+    "Bansal Classes", 
+    "Byjus", 
+    "Byju's",
+    "Career Launcher", 
+    "Career Point", 
+    "Chanakya IAS",
+    "Drishti IAS", 
+    "Exampur",
+    "FIITJEE", 
+    "ForumIAS",
+    "Insight IAS",
+    "Insights on India",
+    "Khan Global Studies",
+    "KGS",
+    "Khan Sir",
+    "Made Easy", 
+    "Motion Education", 
+    "Motion",
+    "Narayana Institute", 
+    "Narayana",
+    "Next IAS",
+    "Ojha Sir",
+    "Physics Wallah", 
+    "PW", 
+    "Raus IAS",
+    "Rau's IAS Study Circle",
+    "Resonance", 
+    "Sri Chaitanya", 
+    "StudyIQ",
+    "Study IQ",
+    "TIME", 
+    "T.I.M.E.",
+    "Unacademy", 
+    "Utkarsh Classes",
+    "Vajiram and Ravi", 
+    "Vajiram",
+    "Vedantu",
+    "Vibrant Academy", 
+    "Vidyamandir Classes", 
+    "VMC", 
+    "Vision IAS"
+]
+
+# --- COMBINED FILTER LIST (Agar aapko dono ek sath filter karne hain) ---
+ALL_BLOCKED_WORDS = BAD_WORDS + COACHING_INSTITUTES
 
 # Memory me pending requests store karne ke liye
 pending_requests = {}
@@ -32,10 +128,10 @@ async def chat_join_request_handler(update: Update, context: ContextTypes.DEFAUL
     
     # User ko private message (DM) bhejein
     text = (
-        f"Welcome SSC Mains Group \n{user.first_name}\n All SSC Batches\n\n"
-        f"Bahut hi Kam prize Me SSC Group ki tarf se batch dilaya Jaa raha hai Koi bhi batch chaiye Es id par dm kar le aor ye 100% genuine Batch milega Koi bhi chiz miss nahi hogi\n\n"
+        f"Welcome SSC Mains Group \n{user.first_name}\n\n"
+        f"Apko bas ye start karna padega verification ke liye fir apki request accept kar li jayagi\n\n"
         f"👉 {TARGET_LINK}\n\n"
-        f"Agr apko koi dikkat aaye ya Batch me koi dikkat jo ya kuch bhi essu ho ap SSC ke Admin se report bhi kar sakte hai."
+       # f"Agr apko koi dikkat aaye ya Batch me koi dikkat jo ya kuch bhi essu ho ap SSC ke Admin se report bhi kar sakte hai."
     )
     
     try:
