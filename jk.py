@@ -11,7 +11,7 @@ from telegram.ext import Application, CommandHandler, MessageHandler, ChatJoinRe
 BOT_TOKEN = "8464723879:AAG8tGnN-D9PdsLhSJjBTbiD-Ze3YkrFFuA"
 
 # Aapka target link
-TARGET_LINK = "https://t.me/mysearch?start=Lav1Oc6StboMnSsBtkLZ7K_EqTdVSNW8oiApJJhlGbM"
+TARGET_LINK = "https://t.me/mysearch?start=Htz7ONOuqrttZljoHBLXYSZ9-1T01fv7ypEdxdWWWUs"
 
 
 # --- ALL COACHING INSTITUTES & CREATORS (To avoid copyright) ---
