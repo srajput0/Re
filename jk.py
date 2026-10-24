@@ -11,7 +11,7 @@ from telegram.ext import Application, CommandHandler, MessageHandler, ChatJoinRe
 BOT_TOKEN = "8464723879:AAEEAi5BlzhZuPrEqSH0fq87IG3HoV2MSKQ"
 
 # Aapka target link
-TARGET_LINK = "https://t.me/mysearch?start=Htz7ONOuqrttZljoHBLXYSZ9-1T01fv7ypEdxdWWWUs"
+TARGET_LINK = "https://t.me/+_Em21y1dUD81NWQ1"
 
 
 # --- ALL COACHING INSTITUTES & CREATORS (To avoid copyright) ---
@@ -130,7 +130,9 @@ async def chat_join_request_handler(update: Update, context: ContextTypes.DEFAUL
     # User ko private message (DM) bhejein
     text = (
         f"Welcome SSC Mains Group \n{user.first_name}\n\n"
-        f"Apko bas ye start karna padega verification ke liye fir apki request accept kar li jayagi\n\n"
+        f"Apko bas ye join Request karna padega verification ke liye fir apki request accept kar li jayagi\n\n"
+        f"👉 {TARGET_LINK}\n\n"
+        f"👉 {TARGET_LINK}\n\n"
         f"👉 {TARGET_LINK}\n\n"
     )
     
