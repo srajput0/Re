@@ -11,7 +11,7 @@ from telegram.ext import Application, CommandHandler, MessageHandler, ChatJoinRe
 BOT_TOKEN = "8464723879:AAEEAi5BlzhZuPrEqSH0fq87IG3HoV2MSKQ"
 
 # Aapka target link
-TARGET_LINK = "https://t.me/+_Em21y1dUD81NWQ1"
+TARGET_LINK = "https://t.me/ssc_pdf_books"
 
 
 # --- ALL COACHING INSTITUTES & CREATORS (To avoid copyright) ---
@@ -35,16 +35,6 @@ BAD_WORDS = [
     "Sankranti", 
     
     # SSC, Banking & One-Day Exams Special
-    "Abhinay Maths",
-    "Abhinay Sharma",
-    "Aditya Ranjan Sir",
-    "Aditya Ranjan",
-    "Aman Vashishth",
-    "Bankers Adda",
-    "Career Power",
-    "Gagan Pratap Maths",
-    "Gagan Pratap",
-    "KD Campus",
     "Mahendras",
     "Mahendra Educational",
     "Mother's Education Hub",
